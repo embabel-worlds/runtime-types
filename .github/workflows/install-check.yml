@@ -1,0 +1,54 @@
+name: Install check
+
+# Realms install this package straight from a tag. Each new tag is installed into a real realm on a
+# clean runner, and that realm's own checks run against it.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to install
+        required: true
+      realm:
+        description: Realm repository to install it into
+        default: embabel-worlds/realm-hubspot
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      REALM: ${{ inputs.realm || 'embabel-worlds/realm-hubspot' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.REALM }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      # npm fetches this package with git. While this repository is private, git needs the job's token
+      # to read it; once it is public the same install works without one.
+      - name: Let git read this repository with the job's token
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          rewrite="url.https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.insteadOf"
+          git config --global --add "$rewrite" "ssh://git@github.com/${GITHUB_REPOSITORY}"
+          git config --global --add "$rewrite" "https://github.com/${GITHUB_REPOSITORY}"
+      - name: Point the realm at the tag
+        run: npm install --save-dev --no-audit --no-fund "@embabel/runtime-types@github:${GITHUB_REPOSITORY}#${TAG}"
+      - name: Install from the lockfile alone
+        run: |
+          rm -rf node_modules
+          npm ci --no-audit --no-fund
+          test -x node_modules/.bin/embabel-build-manifest
+          npm ls @embabel/runtime-types
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

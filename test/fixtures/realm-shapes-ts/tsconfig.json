@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@embabel/runtime-types": ["../../../src/index.ts"],
+      "@embabel/runtime-types/decorators": ["../../../src/decorators.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

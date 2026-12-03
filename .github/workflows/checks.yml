@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      # A realm installs this package from git with no build step, so the committed dist/ is what it
+      # runs. Rebuilding from nothing also catches a file left in dist/ that src/ no longer produces.
+      - name: Committed dist matches a fresh build
+        run: |
+          rm -rf dist
+          npm run build
+          changed="$(git status --porcelain --untracked-files=all -- dist)"
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "::error::dist/ is not what src/ builds to. Run npm run build and commit dist/."
+            exit 1
+          fi
