@@ -8,7 +8,7 @@ import type { GenericGatewayContext, HostGateway, SqlGateway } from "../src/inde
  * types and lenses. Pure verbs compute over the node's own fields (no I/O);
  * effectful verbs reach the source through `this.gateway`. A read's rows are turned
  * into instances by [hydrate], so verbs are callable on query results. This is the
- * model that replaced the YAML verb specs — see specs/VIRTUAL_NODE_METHODS.md.
+ * model that replaced the YAML verb specs.
  */
 class WarehouseBill extends Entity {
   amount!: number;

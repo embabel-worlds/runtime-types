@@ -206,7 +206,7 @@ export interface LensResult<T> {
  *   3. the registered DomainType name (host),
  *   4. the consuming action's input binding (`IoBinding("briefing:Briefing")`).
  * Convention: PascalCase type name (`Briefing`), distinct from the lowercase
- * render `presentKind` (`brief`). See specs/LENS_DOMAIN_TYPES.md.
+ * render `presentKind` (`brief`).
  *
  * Opt-in: a `data` type that does NOT extend DomainObject stays a plain view
  * model — rendered, never planner-matched.

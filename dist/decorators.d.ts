@@ -23,7 +23,7 @@
  * THE VOCABULARY IS DELIBERATELY JPA / SPRING DATA NEO4J's.
  *
  * A realm author who has mapped an object model before should not have to learn new words
- * for the same ideas, and this repo already speaks the dialect on the JVM side — Drivine's
+ * for the same ideas, and the host already speaks the dialect on the JVM side — Drivine's
  * `@NodeFragment(labels = [...])`.
  *
  *   Spring Data Neo4j        here            what it says
@@ -63,7 +63,7 @@ export interface NodeSpec {
     /**
      * How a code-mode entity of this type is saved, the YAML's `persist:`. A producer-backed type names
      * the write operation a save calls and where each writable field goes; a stored type names only its
-     * concurrency token. See specs/ENTITY_PERSISTENCE.md.
+     * concurrency token. See `persist:` in the realm spec, https://github.com/embabel-worlds/realm-spec.
      */
     persist?: {
         update?: {
@@ -128,7 +128,7 @@ export declare function Property(spec: {
     description?: string;
     /** The YAML's `validation:` list, checked by the compiler rather than at world load. */
     validation?: ValidationRule[];
-    /** A stored type's property a script may read but not assign; see specs/ENTITY_PERSISTENCE.md. */
+    /** A stored type's property a script may read but not assign, the YAML's `readOnly: true`. */
     readOnly?: boolean;
 }): PropertyDecorator;
 /**

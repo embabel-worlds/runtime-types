@@ -1,16 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Compile gate over the realm surface `RealmTypeEmitter` emits. The fixture is
- * the emitter's byte-for-byte output for the mini realm (pinned by the golden
- * test in RealmTypeEmitterTest); here the real tsc compiles it against the real
- * src/index.ts, plus a consumer exercising both handler shapes.
+ * Compile gate over the realm surface the host generates into a realm's
+ * `.embabel/gateway.d.ts`. The fixture is the host emitter's byte-for-byte output
+ * for a mini realm (the host's own tests pin it); here the real tsc compiles it
+ * against this package, plus a consumer exercising both handler shapes.
+ *
+ * Every compile resolves `@embabel/runtime-types` as a realm does: by package
+ * name, from a node_modules entry pointing at this package, through its
+ * package.json exports map. No path mapping, so a version that drops a type from
+ * its public entry, or points the entry elsewhere, fails here before it is tagged.
  *
  * `skipLibCheck` MUST stay false: skipLibCheck skips checking of every .d.ts
  * file, which is exactly what hid the duplicate-GatewayContext TS2300 in the
@@ -20,6 +25,7 @@ import { fileURLToPath } from "node:url";
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = join(packageRoot, "test", "fixtures", "mini-realm-gateway.d.ts");
 const tscBin = join(packageRoot, "node_modules", ".bin", "tsc");
+const typesSource = join(packageRoot, "src", "types.ts");
 
 // A realm author's handlers, one per shape. Docker: the ctx IS the gateway.
 // Wasm: the gateway lives at ctx.gateway, with ctx.log alongside.
@@ -53,9 +59,14 @@ export async function wasmEveryMember(input: unknown, ctx: WasmCtx): Promise<unk
 }
 `;
 
-/** Stage a compilable dir: the fixture as gateway.d.ts, a consumer, a tsconfig. */
+/**
+ * Stage a compilable dir: the fixture as gateway.d.ts, a consumer, a tsconfig, and
+ * node_modules/@embabel/runtime-types linked to this package, as an install lays it out.
+ */
 function stage(consumerSource: string): string {
   const dir = mkdtempSync(join(tmpdir(), "gateway-surface-"));
+  mkdirSync(join(dir, "node_modules", "@embabel"), { recursive: true });
+  symlinkSync(packageRoot, join(dir, "node_modules", "@embabel", "runtime-types"), "dir");
   writeFileSync(join(dir, "gateway.d.ts"), readFileSync(fixture, "utf8"));
   writeFileSync(join(dir, "handlers.ts"), consumerSource);
   writeFileSync(
@@ -69,9 +80,6 @@ function stage(consumerSource: string): string {
           strict: true,
           noEmit: true,
           skipLibCheck: false,
-          // No baseUrl (deprecated in TS 6); paths resolve relative to this tsconfig,
-          // so point straight at the real source with an absolute path.
-          paths: { "@embabel/runtime-types": [join(packageRoot, "src", "index.ts")] },
         },
         include: ["gateway.d.ts", "handlers.ts"],
       },
@@ -106,6 +114,23 @@ test("GatewayContext is a real type, not any: a bogus assignment fails to compil
     assert.notEqual(status, 0, "tsc accepted `const bad: GatewayContext = 42;` — GatewayContext degraded to any");
     assert.match(output, /TS2322/, `expected an assignability error, got:\n${output}`);
     assert.match(output, /GatewayContext/, `expected the error to name GatewayContext, got:\n${output}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/*
+ * The members live in types.ts, the erasable half a wasm realm type-checks against, and reach the
+ * public name only through index.ts's re-export. Every type types.ts declares must import by that
+ * name, or a generated gateway.d.ts (or a realm) that imports it stops compiling.
+ */
+test("every type in src/types.ts imports from the package's public name", () => {
+  const names = [...readFileSync(typesSource, "utf8").matchAll(/^export (?:interface|type) (\w+)/gm)].map((m) => m[1]);
+  assert.ok(names.includes("ChannelGateway") && names.includes("HostGateway"), `no gateway types found in ${typesSource}`);
+  const dir = stage(`import type { ${names.join(", ")} } from "@embabel/runtime-types";\nexport type { ${names.join(", ")} };\n`);
+  try {
+    const { status, output } = tsc(dir);
+    assert.equal(status, 0, `the package's public name does not export every type in src/types.ts:\n${output}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

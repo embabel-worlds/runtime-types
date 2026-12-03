@@ -30,6 +30,8 @@ The built output in `dist/` is committed, so installing from git runs no build s
 
 `dist/` is committed. A change to `src/` commits the rebuilt `dist/` with it; the checks fail when the two disagree.
 
+Each new tag is installed into a realm on a clean runner, and the realm's own checks run against it (`.github/workflows/install-check.yml`). That job runs only once this repository is public: reading it while private takes a credential that the realm's own scripts, running in the same job, could read.
+
 ## What's NOT in here
 
 The realm-specific `WorldTools` interface. It is generated per realm into `.embabel/gateway.d.ts` by `RealmTypeEmitterCli` on the host side, which reads the realm's `apis/apis.yml` and the OpenAPI specs it vendors, and writes the namespaces those APIs produce plus the universal host ops. This package stays generic so it doesn't need re-publishing when a realm changes its API surface.

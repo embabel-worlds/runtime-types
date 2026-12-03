@@ -1,10 +1,10 @@
 /**
- * PROTOTYPE — `examples/realm-movie/types/movies.yml`, authored in TypeScript.
+ * PROTOTYPE — a movie realm's YAML types (`types/movies.yml`), authored in TypeScript.
  *
  * Same facts, one language, and a compiler that checks the cross-references. The vocabulary
  * is deliberately Spring Data Neo4j's — `@Node`, `@Id`, `@Property`, `@Relationship` — so a
  * realm author who has mapped an object model before does not have to learn new words, and
- * because this repo already speaks that dialect on the JVM side via Drivine's
+ * because the host already speaks that dialect on the JVM side via Drivine's
  * `@NodeFragment(labels = [...])`.
  *
  * The decorators never run. `embabel-build-manifest` reads them off the AST and lifts them

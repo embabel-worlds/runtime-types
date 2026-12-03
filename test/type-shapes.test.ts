@@ -1,5 +1,5 @@
 /**
- * The shape decorators (#3424) through the REAL `embabel-build-manifest`: what a field's type, its
+ * The shape decorators through the REAL `embabel-build-manifest`: what a field's type, its
  * JSDoc, `@Property({ validation })` and `@Node({ projected: true })` put into `dist/manifest.json`.
  */
 import { execFileSync, spawnSync } from "node:child_process";

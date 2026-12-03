@@ -1,7 +1,7 @@
 /**
  * The TypeScript-authored realm prototype: run the REAL `embabel-build-manifest` over
- * `fixtures/realm-movie-ts` and assert it lifts every fact that `examples/realm-movie/
- * types/movies.yml` declares.
+ * `fixtures/realm-movie-ts` and assert it lifts every fact the same movie realm declares in
+ * YAML (`types/movies.yml`).
  *
  * The point of the prototype is that these two artifacts carry the same information, but
  * only one of them is checked by a compiler. If this test passes, a realm's declarations

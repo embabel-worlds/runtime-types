@@ -1,7 +1,11 @@
 name: Install check
 
-# Realms install this package straight from a tag. Each new tag is installed into a real realm on a
-# clean runner, and that realm's own checks run against it.
+# Realms install this package straight from a tag. Each new tag is installed into realm-hubspot on a
+# clean runner, and the realm's own checks run against it.
+#
+# The job runs only when this repository is public. Reading it while private takes a credential,
+# and the realm's install, test and build scripts run in the same job, where they could read it. Until
+# then a tag is installed into a realm by hand, with a team member's own access.
 on:
   push:
     tags: ['v*']
@@ -10,37 +14,25 @@ on:
       tag:
         description: Tag to install
         required: true
-      realm:
-        description: Realm repository to install it into
-        default: embabel-worlds/realm-hubspot
 
 permissions:
   contents: read
 
 jobs:
   install:
+    if: ${{ github.event.repository.visibility == 'public' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
-      REALM: ${{ inputs.realm || 'embabel-worlds/realm-hubspot' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          repository: ${{ env.REALM }}
+          repository: embabel-worlds/realm-hubspot
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      # npm fetches this package with git. While this repository is private, git needs the job's token
-      # to read it; once it is public the same install works without one.
-      - name: Let git read this repository with the job's token
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          rewrite="url.https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.insteadOf"
-          git config --global --add "$rewrite" "ssh://git@github.com/${GITHUB_REPOSITORY}"
-          git config --global --add "$rewrite" "https://github.com/${GITHUB_REPOSITORY}"
       - name: Point the realm at the tag
         run: npm install --save-dev --no-audit --no-fund "@embabel/runtime-types@github:${GITHUB_REPOSITORY}#${TAG}"
       - name: Install from the lockfile alone

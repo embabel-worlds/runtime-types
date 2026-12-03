@@ -23,7 +23,7 @@
  * THE VOCABULARY IS DELIBERATELY JPA / SPRING DATA NEO4J's.
  *
  * A realm author who has mapped an object model before should not have to learn new words
- * for the same ideas, and this repo already speaks the dialect on the JVM side — Drivine's
+ * for the same ideas, and the host already speaks the dialect on the JVM side — Drivine's
  * `@NodeFragment(labels = [...])`.
  *
  *   Spring Data Neo4j        here            what it says

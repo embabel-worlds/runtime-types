@@ -2,9 +2,7 @@
  * Every shape a type can declare in YAML, declared with decorators instead: cardinality, closed sets,
  * validation, descriptions from JSDoc, and two projected types with their relationships.
  *
- * Its YAML twin is `realm-declared-types/realm-shapes.yml`, in the test resources of both world-core
- * and assistant, and the host holds the two to the same `TypeEntry`. A change here that the twin does
- * not make fails there.
+ * type-shapes.test.ts builds it and asserts what each shape puts into `dist/manifest.json`.
  */
 import { Entity } from "@embabel/runtime-types";
 import { Id, Node, Property, Relationship } from "@embabel/runtime-types/decorators";
