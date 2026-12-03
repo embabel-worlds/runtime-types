@@ -1,0 +1,46 @@
+name: Install check
+
+# Realms install this package straight from a tag. Each new tag is installed into realm-hubspot on a
+# clean runner, and the realm's own checks run against it.
+#
+# The job runs only when this repository is public. Reading it while private takes a credential,
+# and the realm's install, test and build scripts run in the same job, where they could read it. Until
+# then a tag is installed into a realm by hand, with a team member's own access.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to install
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: ${{ github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: embabel-worlds/realm-hubspot
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Point the realm at the tag
+        run: npm install --save-dev --no-audit --no-fund "@embabel/runtime-types@github:${GITHUB_REPOSITORY}#${TAG}"
+      - name: Install from the lockfile alone
+        run: |
+          rm -rf node_modules
+          npm ci --no-audit --no-fund
+          test -x node_modules/.bin/embabel-build-manifest
+          npm ls @embabel/runtime-types
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
