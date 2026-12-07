@@ -1,6 +1,6 @@
 {
   "name": "@embabel/runtime-types",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Base TypeScript types, test helpers, and the embabel-build-manifest CLI for Embabel packs.",
   "type": "module",
   "main": "./src/index.ts",

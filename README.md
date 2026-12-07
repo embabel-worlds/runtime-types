@@ -7,7 +7,7 @@ Consumed as a **git dependency**, pinned to a tag — packs declare it in their 
 ```json
 {
   "devDependencies": {
-    "@embabel/runtime-types": "github:embabel-worlds/runtime-types#v0.0.1"
+    "@embabel/runtime-types": "github:embabel-worlds/runtime-types#v0.0.2"
   }
 }
 ```

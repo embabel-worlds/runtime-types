@@ -190,6 +190,35 @@ export interface CypherQueryResult {
     /** Present only when something was served warm. A cached figure describes its source as of
      *  `observedAt`. That may not be the current moment. */
     freshnessNote?: string;
+    /** Present only when the rows are a materialised view's own snapshot, read by name: when the
+     *  world took it (`takenAt`), the moment its data describes (`asOf`, which is earlier when a
+     *  source was itself served from a cache), when it expires, its size, and what was read to make
+     *  it — each source by realm and producer name, never by address. `definitionChanged` says the
+     *  view has been redefined since, so the rows are of an older definition. Absent on every
+     *  answer that ran: its `freshness` is all there is to say of it. */
+    snapshot?: {
+        takenAt: string;
+        asOf: string;
+        expiresAt: string;
+        rows: number;
+        nodes: number;
+        relationships: number;
+        sources: Array<{
+            realm?: string;
+            producer: string;
+            read: string;
+            observedAt: string;
+            keys: number;
+        }>;
+        statement: string;
+        definitionChanged: boolean;
+        tookMs: number;
+        modelCalls: number;
+        notes: Array<{
+            code: string;
+            count: number;
+        }>;
+    };
     /** What this result measures, so a bare number is not reported as a fact about the outside
      *  world when it is a count over the user's own records. Model-facing ops set it.
      *  `cypher.query` does not set it. `cypher.query` returns typed rows. */
