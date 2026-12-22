@@ -245,6 +245,10 @@ export interface CypherQueryResult {
    *  because it was told to, so more rows may qualify and these are not known to be all of them.
    *  Count with `count()`, or raise or drop the LIMIT, before calling them complete. */
   limitReached?: number;
+  /** Present only when the final LIMIT stopped inside a run of rows equal on the ORDER BY: says
+   *  which rows share the last row's value, which more rows past the LIMIT may share. Count them
+   *  before choosing among them, or raise the LIMIT. */
+  limitTie?: string;
   /** Present only on a record card: the rows support the lookup but do not answer its
    *  original filter. */
   answerBoundary?: { kind: "SUPPORTING_CONTEXT_ONLY"; unresolvedQuestion?: string };
